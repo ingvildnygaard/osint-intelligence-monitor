@@ -111,6 +111,7 @@ documentation and publication to the existing GitHub repository.
 | Scheduler check predictable temp file | `mktemp` + trap |
 | Daily script lacked pre-flight/retry | Added internet/Ollama checks and one retry |
 | Metric labels overflowed | Responsive compact metric cards |
+| Ollama app bundle missing; server ran from a deleted path and could not launch `llama-server` | Reinstalled official Ollama 0.40.21 to `~/Applications`, reloaded `com.ollama.serve`, re-ran `ai-check --generate` successfully |
 
 ## Publication (completed)
 
