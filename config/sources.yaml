@@ -1,0 +1,710 @@
+# Research source catalog for the OSINT platform.
+# Every URL below was probed on 2026-12-06 from this machine; see
+# docs/RESEARCH_SOURCES.md for access notes, rate limits and verification status.
+#
+# type:      api | rss | atom | sdmx | html
+# auth:      none | mailto | api_key | oauth
+# enabled:   false keeps a source documented but out of the polling plan
+
+version: 1
+
+defaults:
+  timeout_seconds: 30
+  min_poll_interval_minutes: 15
+  user_agent: "OSINT-Intel-Platform/0.1 (research; contact: OSINT_CONTACT_EMAIL)"
+
+sources:
+  # ------------------------------------------------------------------ scholarly
+  - id: openalex
+    name: OpenAlex
+    category: scholarly
+    type: api
+    url: https://api.openalex.org
+    auth: mailto
+    documentation: https://docs.openalex.org
+    rate_limit: "10 requests/second, 100,000 requests/day; mailto joins the polite pool"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "Send mailto=OSINT_CONTACT_EMAIL on every request. Use cursor paging for large result sets."
+
+  - id: crossref
+    name: Crossref
+    category: scholarly
+    type: api
+    url: https://api.crossref.org/works
+    auth: mailto
+    documentation: https://www.crossref.org/documentation/retrieve-metadata/rest-api/
+    rate_limit: "No published hard limit; polite pool via mailto; use exponential backoff"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "Set a descriptive User-Agent plus mailto in the query string."
+
+  - id: arxiv
+    name: arXiv
+    category: scholarly
+    type: api
+    url: https://export.arxiv.org/api/query
+    probe_url: https://export.arxiv.org/api/query?search_query=all:osint&max_results=1
+    auth: none
+    documentation: https://info.arxiv.org/help/api/index.html
+    rate_limit: "One request every 3 seconds; single connection; no bulk harvesting"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "Atom response. Use search_query/max_results; cache results, do not poll faster than 3 s."
+
+  - id: europe-pmc
+    name: Europe PMC
+    category: scholarly
+    type: api
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search
+    probe_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=osint&format=json&pageSize=1
+    auth: none
+    documentation: https://europepmc.org/RestfulWebService
+    rate_limit: "No published hard limit; keep to a few requests/second"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "JSON with format=json&pageSize=N."
+
+  - id: doaj
+    name: DOAJ
+    category: scholarly
+    type: api
+    url: https://doaj.org/api/search/articles
+    probe_url: https://doaj.org/api/search/articles/osint?pageSize=1
+    auth: none
+    documentation: https://doaj.org/api/docs
+    rate_limit: "No key; throttle to <= 1 request/second"
+    poll_interval_minutes: 180
+    enabled: true
+    notes: "Open-access article metadata. HTTP 502 observed intermittently; retry with backoff."
+
+  - id: openaire
+    name: OpenAIRE
+    category: scholarly
+    type: api
+    url: https://api.openaire.eu/search/publications
+    auth: none
+    documentation: https://graph.openaire.eu/docs/
+    rate_limit: "No key; be conservative (<= 1 request/second)"
+    poll_interval_minutes: 180
+    enabled: true
+    notes: "format=json&size=N."
+
+  - id: semantic-scholar
+    name: Semantic Scholar
+    category: scholarly
+    type: api
+    url: https://api.semanticscholar.org/graph/v1/paper/search
+    probe_url: https://api.semanticscholar.org/graph/v1/paper/search?query=osint&limit=1
+    auth: none
+    documentation: https://api.semanticscholar.org/api-docs/
+    rate_limit: "1 request/second unauthenticated (shared pool); API key raises the limit"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "Observed HTTP 429 from this network; treat as optional and back off aggressively."
+
+  # -------------------------------------------------------------- institutional
+  - id: ec-presscorner
+    name: European Commission press corner
+    category: institutional
+    type: rss
+    url: https://ec.europa.eu/commission/presscorner/api/rss?language=en
+    auth: none
+    documentation: https://ec.europa.eu/commission/presscorner/HomePage
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+    notes: "Press releases only. Filter by keyword on the client side."
+
+  - id: europarl-press
+    name: European Parliament press releases
+    category: institutional
+    type: rss
+    url: https://www.europarl.europa.eu/rss/doc/press-releases/en.xml
+    auth: none
+    documentation: https://www.europarl.europa.eu/news/en/press-room
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: consilium
+    name: Council of the EU press releases
+    category: institutional
+    type: html
+    url: https://www.consilium.europa.eu/en/press/press-releases/
+    auth: none
+    documentation: https://www.consilium.europa.eu/en/press/press-releases/
+    rate_limit: "No public RSS; scrape the listing; <= 1 request/minute"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "HTML listing; no verified RSS endpoint. Requires HTML parsing."
+
+  - id: eeas
+    name: European External Action Service
+    category: institutional
+    type: html
+    url: https://www.eeas.europa.eu/eeas/press-material_en
+    auth: none
+    documentation: https://www.eeas.europa.eu/eeas/press-material_en
+    rate_limit: "No working public RSS (checked 2026-12); scrape listing; <= 1 request/minute"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "HTML listing of statements and press material."
+
+  - id: nato
+    name: NATO news
+    category: institutional
+    type: html
+    url: https://www.nato.int/cps/en/natohq/news.htm
+    auth: none
+    documentation: https://www.nato.int/cps/en/natohq/news.htm
+    rate_limit: "RSS endpoints returned 404 (checked 2026-12); scrape listing; <= 1 request/minute"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "HTML newsroom; parse article list and follow item links."
+
+  - id: un-news
+    name: UN News
+    category: institutional
+    type: rss
+    url: https://news.un.org/feed/subscribe/en/news/all/rss.xml
+    auth: none
+    documentation: https://news.un.org/en/rss
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: un-press
+    name: UN Meetings Coverage and Press Releases
+    category: institutional
+    type: rss
+    url: https://press.un.org/en/rss.xml
+    auth: none
+    documentation: https://press.un.org/en
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: iaea
+    name: IAEA top stories
+    category: institutional
+    type: rss
+    url: https://www.iaea.org/feeds/news
+    auth: none
+    documentation: https://www.iaea.org/newscenter
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: who-news
+    name: WHO news
+    category: institutional
+    type: rss
+    url: https://www.who.int/rss-feeds/news-english.xml
+    auth: none
+    documentation: https://www.who.int/news-room
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  # ----------------------------------------------------------------- government
+  - id: state-dept
+    name: US Department of State press releases
+    category: government
+    type: rss
+    url: https://www.state.gov/rss-feed/press-releases/feed/
+    auth: none
+    documentation: https://www.state.gov/press-releases/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 30
+    enabled: false
+    notes: "HTTP 403 to non-browser clients (checked 2026-12-06); disabled to respect bot protection."
+
+  - id: whitehouse-news
+    name: The White House news
+    category: government
+    type: rss
+    url: https://www.whitehouse.gov/news/feed/
+    auth: none
+    documentation: https://www.whitehouse.gov/news/
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: whitehouse-actions
+    name: The White House presidential actions
+    category: government
+    type: rss
+    url: https://www.whitehouse.gov/presidential-actions/feed/
+    auth: none
+    documentation: https://www.whitehouse.gov/presidential-actions/
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: govuk-news
+    name: GOV.UK news and communications
+    category: government
+    type: atom
+    url: https://www.gov.uk/search/news-and-communications.atom
+    auth: none
+    documentation: https://www.gov.uk/search/news-and-communications
+    rate_limit: "Atom feed; GOV.UK search API guidance: <= 10 requests/second"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: govuk-fcdo
+    name: UK FCDO announcements
+    category: government
+    type: atom
+    url: https://www.gov.uk/government/organisations/foreign-commonwealth-development-office.atom
+    auth: none
+    documentation: https://www.gov.uk/government/organisations/foreign-commonwealth-development-office
+    rate_limit: "Atom feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: federal-register
+    name: US Federal Register
+    category: government
+    type: api
+    url: https://www.federalregister.gov/api/v1/documents.json
+    auth: none
+    documentation: https://www.federalregister.gov/developers/documentation/api/v1
+    rate_limit: "1,000 requests/hour without an API key"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "per_page max 1000; use conditions[term] and published_date filters."
+
+  - id: cisa-advisories
+    name: CISA cybersecurity advisories
+    category: government
+    type: rss
+    url: https://www.cisa.gov/cybersecurity-advisories/all.xml
+    auth: none
+    documentation: https://www.cisa.gov/news-events/cybersecurity-advisories
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  # --------------------------------------------------------------- central banks
+  - id: ecb-press
+    name: European Central Bank press
+    category: central_bank
+    type: rss
+    url: https://www.ecb.europa.eu/rss/press.html
+    auth: none
+    documentation: https://www.ecb.europa.eu/press/html/index.en.html
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: ecb-data
+    name: ECB Data Portal API
+    category: central_bank
+    type: sdmx
+    url: https://data-api.ecb.europa.eu/service/dataflow
+    auth: none
+    documentation: https://data.ecb.europa.eu/help/api/overview
+    rate_limit: "No key; SDMX REST; throttle to <= 1 request/second"
+    poll_interval_minutes: 360
+    enabled: true
+    notes: "SDMX 2.1. Append /{flowRef}/{key}?format=jsondata for data queries."
+
+  - id: fed-press
+    name: Federal Reserve Board press releases
+    category: central_bank
+    type: rss
+    url: https://www.federalreserve.gov/feeds/press_all.xml
+    auth: none
+    documentation: https://www.federalreserve.gov/feeds/feeds.htm
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: boe-news
+    name: Bank of England news
+    category: central_bank
+    type: rss
+    url: https://www.bankofengland.co.uk/rss/news
+    auth: none
+    documentation: https://www.bankofengland.co.uk/news
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: bis-press
+    name: BIS media releases
+    category: central_bank
+    type: rss
+    url: https://www.bis.org/doclist/all_pressrels.rss
+    auth: none
+    documentation: https://www.bis.org/press/index.htm
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: bis-data
+    name: BIS Statistics API
+    category: central_bank
+    type: sdmx
+    url: https://stats.bis.org/api/v1/data/
+    probe_url: https://stats.bis.org/api/v1/data/BIS,WS_LONG_CPI,1.0/all?format=jsondata&detail=dataonly&startPeriod=2024
+    headers:
+      Accept: application/vnd.sdmx.data+json;version=1.0.0
+    auth: none
+    documentation: https://stats.bis.org/api-doc/v1/
+    rate_limit: "No key; SDMX; throttle to <= 1 request/second"
+    poll_interval_minutes: 360
+    enabled: true
+    notes: "Send Accept: application/vnd.sdmx.data+json;version=1.0.0 and format=jsondata."
+
+  # -------------------------------------------------------------------- economy
+  - id: imf-data
+    name: IMF Data (SDMX)
+    category: institutional
+    type: sdmx
+    url: https://api.imf.org/external/sdmx/2.1/dataflow
+    auth: none
+    documentation: https://data.imf.org/
+    rate_limit: "No key; limits not published; throttle to <= 1 request/second"
+    poll_interval_minutes: 360
+    enabled: true
+    notes: "New IMF SDMX 2.1 API (api.imf.org). The old dataservices.imf.org host no longer resolves."
+
+  - id: worldbank-data
+    name: World Bank Indicators API
+    category: institutional
+    type: api
+    url: https://api.worldbank.org/v2/country
+    auth: none
+    documentation: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+    rate_limit: "No key; throttle to <= 1 request/second"
+    poll_interval_minutes: 360
+    enabled: true
+    notes: "format=json&per_page=N. Use /country/{iso}/indicator/{code}?format=json&date=YYYY:YYYY."
+
+  - id: worldbank-search
+    name: World Bank Search API (news)
+    category: institutional
+    type: api
+    url: https://search.worldbank.org/api/v2/news
+    auth: none
+    documentation: https://search.worldbank.org/api
+    rate_limit: "No key; throttle to <= 1 request/second"
+    poll_interval_minutes: 60
+    enabled: true
+    notes: "format=json&rows=N; returns JSON (content-type text/plain)."
+
+  - id: oecd-data
+    name: OECD Data Explorer (SDMX)
+    category: institutional
+    type: sdmx
+    url: https://sdmx.oecd.org/public/rest/v1/dataflow
+    auth: none
+    documentation: https://data-explorer.oecd.org/
+    rate_limit: "No key; throttle to <= 1 request/second"
+    poll_interval_minutes: 360
+    enabled: true
+    notes: "Structure requests: ?format=json-structure-2.0.0. Data: ?format=jsondata."
+
+  - id: oecd-news
+    name: OECD newsroom
+    category: institutional
+    type: html
+    url: https://www.oecd.org/en/about/news.html
+    auth: none
+    documentation: https://www.oecd.org/en/about/news.html
+    rate_limit: "No working public RSS (checked 2026-12); scrape; <= 1 request/minute"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "HTML listing; parse headline, date and link."
+
+  - id: eurostat
+    name: Eurostat API
+    category: institutional
+    type: api
+    url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data
+    probe_url: https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10_gdp?format=JSON&lang=EN&geo=EU27_2020&na_item=B1GQ&unit=CP_MEUR&time=2023
+    auth: none
+    documentation: https://ec.europa.eu/eurostat/web/main/data/web-services
+    rate_limit: "No key; throttle to <= 1 request/second; prefer bulk downloads"
+    poll_interval_minutes: 720
+    enabled: true
+    notes: "Append /{dataset}?format=JSON&lang=EN&... Filters are dataset-specific."
+
+  - id: un-sdg
+    name: UN SDG API
+    category: institutional
+    type: api
+    url: https://unstats.un.org/SDGAPI/v1/sdg/Goal/List
+    auth: none
+    documentation: https://unstats.un.org/sdgapi/swagger/
+    rate_limit: "No key; limits not published; throttle to <= 1 request/second"
+    poll_interval_minutes: 720
+    enabled: true
+
+  # ---------------------------------------------------------------- think tanks
+  - id: sipri
+    name: SIPRI
+    category: think_tank
+    type: rss
+    url: https://www.sipri.org/rss/combined.xml
+    auth: none
+    documentation: https://www.sipri.org/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  - id: ecfr
+    name: European Council on Foreign Relations
+    category: think_tank
+    type: rss
+    url: https://ecfr.eu/feed/
+    auth: none
+    documentation: https://ecfr.eu/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  - id: csis
+    name: CSIS
+    category: think_tank
+    type: rss
+    url: https://www.csis.org/rss.xml
+    auth: none
+    documentation: https://www.csis.org/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  - id: bruegel
+    name: Bruegel
+    category: think_tank
+    type: rss
+    url: https://www.bruegel.org/rss.xml
+    auth: none
+    documentation: https://www.bruegel.org/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  - id: carnegie
+    name: Carnegie Endowment for International Peace
+    category: think_tank
+    type: html
+    url: https://carnegieendowment.org/
+    auth: none
+    documentation: https://carnegieendowment.org/
+    rate_limit: "No working public RSS (checked 2026-12); scrape; <= 1 request/minute"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "HTML homepage/analysis listing."
+
+  - id: isw
+    name: Institute for the Study of War
+    category: think_tank
+    type: html
+    url: https://www.understandingwar.org/
+    auth: none
+    documentation: https://www.understandingwar.org/
+    rate_limit: "RSS returns 403 (checked 2026-12); scrape HTML; <= 1 request/minute"
+    poll_interval_minutes: 120
+    enabled: true
+    notes: "HTML; campaign assessments are published on the homepage and backgrounders."
+
+  - id: chatham-house
+    name: Chatham House
+    category: think_tank
+    type: html
+    url: https://www.chathamhouse.org/
+    auth: none
+    documentation: https://www.chathamhouse.org/
+    rate_limit: "Bot protection observed (403); requires browser-like client or allowlisting"
+    poll_interval_minutes: 180
+    enabled: false
+    notes: "Disabled until an HTML fetch strategy that satisfies the site's bot protection is chosen."
+
+  - id: rand
+    name: RAND Corporation
+    category: think_tank
+    type: atom
+    url: https://www.rand.org/pubs.xml
+    auth: none
+    documentation: https://www.rand.org/
+    rate_limit: "Atom feed is valid but returned no entries (checked 2026-12)"
+    poll_interval_minutes: 180
+    enabled: false
+    notes: "Feed empty at verification time; keep disabled until it publishes entries."
+
+  # --------------------------------------------------------- OSINT & open media
+  - id: bellingcat
+    name: Bellingcat
+    category: media
+    type: rss
+    url: https://www.bellingcat.com/feed/
+    auth: none
+    documentation: https://www.bellingcat.com/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: dfrlab
+    name: DFRLab
+    category: media
+    type: rss
+    url: https://dfrlab.org/feed/
+    auth: none
+    documentation: https://dfrlab.org/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: meduza
+    name: Meduza (English)
+    category: media
+    type: rss
+    url: https://meduza.io/rss/en/all
+    auth: none
+    documentation: https://meduza.io/en
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: moscow-times
+    name: The Moscow Times
+    category: media
+    type: rss
+    url: https://www.themoscowtimes.com/rss/news
+    auth: none
+    documentation: https://www.themoscowtimes.com/
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: kyiv-independent
+    name: The Kyiv Independent
+    category: media
+    type: rss
+    url: https://kyivindependent.com/news-archive/rss/
+    auth: none
+    documentation: https://kyivindependent.com/
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: aljazeera
+    name: Al Jazeera English
+    category: media
+    type: rss
+    url: https://www.aljazeera.com/xml/rss/all.xml
+    auth: none
+    documentation: https://www.aljazeera.com/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: bbc-world
+    name: BBC World News
+    category: media
+    type: rss
+    url: https://feeds.bbci.co.uk/news/world/rss.xml
+    auth: none
+    documentation: https://www.bbc.com/news/world
+    rate_limit: "RSS feed; poll no faster than every 15 minutes"
+    poll_interval_minutes: 30
+    enabled: true
+
+  - id: krebs
+    name: Krebs on Security
+    category: media
+    type: rss
+    url: https://krebsonsecurity.com/feed/
+    auth: none
+    documentation: https://krebsonsecurity.com/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  - id: the-record
+    name: The Record
+    category: media
+    type: rss
+    url: https://therecord.media/feed
+    auth: none
+    documentation: https://therecord.media/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: bleepingcomputer
+    name: BleepingComputer
+    category: media
+    type: rss
+    url: https://www.bleepingcomputer.com/feed/
+    auth: none
+    documentation: https://www.bleepingcomputer.com/
+    rate_limit: "RSS feed; poll no faster than every 30 minutes"
+    poll_interval_minutes: 60
+    enabled: true
+
+  - id: sans-isc
+    name: SANS Internet Storm Center
+    category: media
+    type: rss
+    url: https://isc.sans.edu/rssfeed.xml
+    auth: none
+    documentation: https://isc.sans.edu/
+    rate_limit: "RSS feed; poll no faster than every 60 minutes"
+    poll_interval_minutes: 120
+    enabled: true
+
+  # ------------------------------------------------------------------ data APIs
+  - id: gdelt
+    name: GDELT DOC 2.0
+    category: data
+    type: api
+    url: https://api.gdeltproject.org/api/v2/doc/doc
+    probe_url: https://api.gdeltproject.org/api/v2/doc/doc?query=osint&mode=artlist&maxrecords=1&format=json
+    auth: none
+    documentation: https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/
+    rate_limit: "No key; index updates every 15 minutes; may return 429 under load"
+    poll_interval_minutes: 30
+    enabled: true
+    notes: "query=...&mode=artlist&format=json&maxrecords=N. Back off on 429."
+
+  - id: unhcr
+    name: UNHCR Refugee Data API
+    category: data
+    type: api
+    url: https://api.unhcr.org/population/v1/population/
+    auth: none
+    documentation: https://api.unhcr.org/docs/
+    rate_limit: "No key; limits not published; throttle to <= 1 request/second"
+    poll_interval_minutes: 720
+    enabled: true
+
+  - id: comtrade
+    name: UN Comtrade
+    category: data
+    type: api
+    url: https://comtradeapi.un.org/public/v1/preview
+    probe_url: https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=842&period=2023&cmdCode=85&flowCode=X
+    auth: none
+    documentation: https://comtradedeveloper.un.org/
+    rate_limit: "Preview endpoint: no key, limited rows; full API needs a free subscription key"
+    poll_interval_minutes: 720
+    enabled: true
+    notes: "Set OSINT_COMTRADE_KEY when moving from preview to the full API."
+
+  - id: reliefweb
+    name: ReliefWeb API
+    category: data
+    type: api
+    url: https://api.reliefweb.int/v1/reports
+    auth: none
+    documentation: https://apidoc.reliefweb.int/
+    rate_limit: "appname required; observed 'Blocked due to bot activity' from this network"
+    poll_interval_minutes: 120
+    enabled: false
+    notes: "Enable after allowlisting/contacting hdx@un.org; API shape is otherwise stable."

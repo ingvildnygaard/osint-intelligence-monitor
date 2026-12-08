@@ -1,0 +1,244 @@
+# Topic taxonomy used for keyword classification, academic queries and dashboard filters.
+# Each topic has a stable id, a human label, and keyword lists. Classification is
+# rule-based and transparent; AI enrichment is optional and additive.
+
+version: 1
+
+topics:
+  - id: geopolitics
+    label: Geopolitics
+    description: Great-power competition, alliances, sovereignty and strategic posture.
+    keywords:
+      - geopolitics
+      - geopolitical
+      - great power
+      - sphere of influence
+      - alliance
+      - nato
+      - brics
+      - sovereignty
+      - territorial dispute
+      - indo-pacific
+      - strategic competition
+      - foreign policy
+      - diplomacy
+      - sanctions
+      - deterrence
+
+  - id: international_relations
+    label: International Relations
+    description: Bilateral and multilateral relations, treaties and international institutions.
+    keywords:
+      - international relations
+      - multilateral
+      - bilateral
+      - treaty
+      - summit
+      - united nations
+      - european union
+      - diplomacy
+      - diplomatic
+      - ambassador
+      - foreign minister
+      - security council
+      - g7
+      - g20
+
+  - id: political_development
+    label: Political Development
+    description: Elections, governance, legislation and domestic political change.
+    keywords:
+      - election
+      - parliament
+      - government
+      - coalition
+      - legislation
+      - referendum
+      - president
+      - prime minister
+      - coup
+      - protest
+      - opposition
+      - governance
+      - corruption
+      - authoritarian
+      - democracy
+
+  - id: political_economy
+    label: Political Economy
+    description: Interaction of markets, states, regulation and distributional politics.
+    keywords:
+      - political economy
+      - fiscal policy
+      - monetary policy
+      - inflation
+      - subsidy
+      - industrial policy
+      - regulation
+      - debt
+      - austerity
+      - taxation
+      - central bank
+      - interest rate
+
+  - id: economic
+    label: Economic Development
+    description: Growth, trade flows, investment, labour and financial markets.
+    keywords:
+      - economy
+      - economic
+      - gdp
+      - growth
+      - recession
+      - unemployment
+      - investment
+      - trade
+      - export
+      - import
+      - currency
+      - banking
+      - financial market
+      - commodity
+      - supply chain
+      - oecd
+      - world bank
+      - imf
+
+  - id: defence_security
+    label: Defence & Security
+    description: Military posture, procurement, alliances and homeland security.
+    keywords:
+      - defence
+      - defense
+      - military
+      - armed forces
+      - missile
+      - air force
+      - navy
+      - army
+      - arms
+      - weapon
+      - procurement
+      - security cooperation
+      - intelligence
+      - terrorism
+      - counterterrorism
+      - border security
+
+  - id: conflict_instability
+    label: Conflict & Instability
+    description: Armed conflict, political violence, humanitarian crises and instability.
+    keywords:
+      - war
+      - conflict
+      - offensive
+      - ceasefire
+      - insurgency
+      - militant
+      - attack
+      - casualties
+      - humanitarian
+      - refugee
+      - displacement
+      - instability
+      - coup
+      - civil war
+      - occupation
+      - drone strike
+
+  - id: energy_security
+    label: Energy Security
+    description: Energy supply, infrastructure, transition and resource politics.
+    keywords:
+      - energy
+      - oil
+      - gas
+      - pipeline
+      - lng
+      - electricity
+      - grid
+      - nuclear
+      - renewables
+      - energy security
+      - opec
+      - refinery
+      - critical minerals
+      - hydrogen
+
+  - id: trade_supply_chain
+    label: Trade & Supply Chains
+    description: Trade policy, tariffs, logistics, export controls and supply resilience.
+    keywords:
+      - tariff
+      - trade war
+      - export control
+      - supply chain
+      - shipping
+      - logistics
+      - port
+      - wto
+      - trade agreement
+      - customs
+      - semiconductor
+      - rare earth
+      - sanctions
+      - reshoring
+      - maritime trade
+
+  - id: cybersecurity
+    label: Cybersecurity
+    description: Cyber operations, vulnerabilities, ransomware and digital infrastructure.
+    keywords:
+      - cybersecurity
+      - cyber
+      - ransomware
+      - malware
+      - vulnerability
+      - data breach
+      - hacker
+      - phishing
+      - zero-day
+      - botnet
+      - critical infrastructure
+      - cyberattack
+      - espionage
+      - disinformation
+      - election interference
+
+  - id: strategic_studies
+    label: Strategic Studies
+    description: Long-range strategy, doctrine, forecasting and security theory.
+    keywords:
+      - strategy
+      - strategic
+      - doctrine
+      - deterrence
+      - capability
+      - arms race
+      - military balance
+      - war gaming
+      - scenario
+      - foresight
+      - defence policy
+      - national security strategy
+
+  - id: institutional
+    label: Institutional Developments
+    description: Actions of international institutions, regulators and public bodies.
+    keywords:
+      - european commission
+      - european parliament
+      - council of the european union
+      - nato
+      - united nations
+      - imf
+      - world bank
+      - oecd
+      - central bank
+      - regulator
+      - institution
+      - summit
+      - communique
+      - resolution
+      - directive
+      - regulation
