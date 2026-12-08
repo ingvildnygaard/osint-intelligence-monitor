@@ -4,6 +4,8 @@ A local-first, source-cited OSINT platform for monitoring public research, polic
 security sources, clustering related reporting into developments, and producing a daily
 intelligence brief in Markdown, HTML and PDF.
 
+**Repository:** <https://github.com/ingvildnygaard/osint-intelligence-monitor>
+
 The platform runs entirely on a local machine. Local AI through
 [Ollama](https://ollama.com/) is optional and is never replaced with fabricated text when
 inference is unavailable. No paid API key is required for the default configuration.

@@ -3,9 +3,10 @@
 **Project:** OSINT Intelligence Monitoring & Daily Reporting Platform
 **Location:** `~/Documents/Standardprosjekt`
 **Report date:** 2026-12-08
-**Status:** Application complete and verified locally. GitHub publication is the only
-remaining external step and requires account authentication (see
-[Publication status](#publication-status)).
+**Status:** Application complete, verified locally and published to the existing public
+GitHub repository.
+
+**Repository:** <https://github.com/ingvildnygaard/osint-intelligence-monitor>
 
 ## 1. Project overview
 
@@ -230,37 +231,39 @@ Mitigations:
 
 ## 12. Publication status
 
-**Local Git:** repository initialised on `main`; no commits yet because Git author identity
-is not configured and no GitHub authentication is available on this machine.
+**Status:** Published and verified.
 
-**Remote:** none configured. GitHub CLI 2.106.1 is now installed, but no account is
-authenticated, no SSH key is present, and no HTTPS credential is stored in the macOS
-keychain. The existing repository URL therefore cannot be discovered from local state.
-No duplicate repository has been created.
+- **Repository:** <https://github.com/ingvildnygaard/osint-intelligence-monitor>
+- **Default branch:** `main`
+- **Remote HEAD:** `7bae29f` at the time of this report (plus the documentation update
+  that records this URL)
+- **Existing history preserved:** the original `17047ac Initial commit` is the first
+  commit; the delivery was added on top, not force-pushed.
+- **Authentication:** GitHub CLI 2.106.1, browser/device flow, account `ingvildnygaard`.
+- **Git identity:** `ingvildnygaard <362293015+ingvildnygaard@users.noreply.github.com>`.
 
-**Required to publish (account-level, cannot be invented):**
+Delivery commits:
 
-1. GitHub authentication (browser/device flow or an existing credential).
-2. The existing repository URL (owner/name).
-3. A Git author name and email for the commit.
+| Commit | Message |
+|---|---|
+| `5f9ba21` | Implement OSINT collection, analysis and reporting platform |
+| `b4f6cc1` | Add architecture, methodology and operating documentation |
+| `7bae29f` | Add verified test results, screenshots and delivery report |
 
-Once available:
+Verification performed:
 
 ```bash
-git config user.name "<name>"
-git config user.email "<email>"
-git remote add origin <existing-repository-url>
-git add ...
-git commit -m "Deliver OSINT intelligence monitoring platform"
-git push -u origin main
+git ls-remote origin main          # matched local HEAD
+gh api repos/.../commits           # history visible
+gh api repos/.../git/trees/main    # 147 tracked paths, no runtime data
+gh api repos/.../readme            # README present (11,873 bytes)
 ```
 
-The working tree has been prepared so only source, configuration templates, tests,
-scripts, documentation, screenshots and the safe example report are staged. Runtime data
-is ignored.
+The remote tree contains no `.env`, database, logs, reports, virtual environment, caches,
+keys or model files. `logs/.gitkeep` and `reports/.gitkeep` are intentional empty
+placeholders so the runtime directories can exist after clone.
 
-**Verified GitHub URL:** _pending authentication._ This report will be updated with the
-actual URL after a verified push.
+**Verified URL:** <https://github.com/ingvildnygaard/osint-intelligence-monitor>
 
 ## 13. Exact operating commands
 
@@ -336,8 +339,8 @@ scripts/remove_scheduler.sh
 - [x] Security audit complete
 - [x] Documentation complete
 - [x] Example report included
-- [ ] Existing GitHub repository identified and authenticated
-- [ ] Verified push and public URL
+- [x] Existing GitHub repository identified and authenticated
+- [x] Verified push and public URL
 
-The two unchecked items are external account dependencies. Everything that can be done
-locally without credentials is complete and verified.
+All items are complete. The repository is public and the pushed tree was verified against
+the local HEAD.

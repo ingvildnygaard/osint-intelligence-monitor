@@ -1,9 +1,10 @@
 # Development Progress — OSINT Intelligence Platform
 
 **Last updated:** 2026-12-08
-**Status:** Application complete, tested and verified locally. Daily automation implemented
-and installed. GitHub publication is blocked only by missing account authentication and the
-unknown existing repository URL.
+**Status:** Application complete, tested, verified, automated and published to the existing
+public GitHub repository.
+
+**Repository:** <https://github.com/ingvildnygaard/osint-intelligence-monitor>
 
 ## Objective
 
@@ -29,8 +30,8 @@ documentation and publication to the existing GitHub repository.
 | Environment | 15/15 checks passed |
 | Security | Audit complete; no secrets or runtime data tracked |
 | Documentation | Complete set in repository root and `docs/` |
-| Git | Repository on `main`; no commits yet (identity/remote missing) |
-| GitHub | **Blocked:** `gh` installed, but no auth, no remote, no SSH key, no keychain credential |
+| Git | Repository on `main`; three delivery commits on top of the original history |
+| GitHub | **Published and verified:** <https://github.com/ingvildnygaard/osint-intelligence-monitor> |
 
 ## Completed work
 
@@ -111,37 +112,35 @@ documentation and publication to the existing GitHub repository.
 | Daily script lacked pre-flight/retry | Added internet/Ollama checks and one retry |
 | Metric labels overflowed | Responsive compact metric cards |
 
-## Remaining blockers (account-level)
+## Publication (completed)
 
-1. **Git author identity** — no `~/.gitconfig`; personal data must not be invented.
-2. **GitHub authentication** — `gh` 2.106.1 installed, but no account is logged in; no SSH
-   key and no stored HTTPS credential.
-3. **Existing repository URL** — no remote configured and no local reference to it.
+GitHub authentication was completed through the official CLI browser/device flow as
+account `ingvildnygaard`. The existing repository was identified, fetched and preserved.
+Three delivery commits were added on top of `17047ac Initial commit`:
 
-No duplicate repository has been created. Once the user provides authentication and the
-existing URL, the prepared tree can be committed and pushed.
+| Commit | Message |
+|---|---|
+| `5f9ba21` | Implement OSINT collection, analysis and reporting platform |
+| `b4f6cc1` | Add architecture, methodology and operating documentation |
+| `7bae29f` | Add verified test results, screenshots and delivery report |
 
-## Next steps for publication
+Verification:
 
 ```bash
-cd ~/Documents/Standardprosjekt
-
-# After authenticating (browser/device flow) and learning the existing repo URL:
-git config user.name "<name>"
-git config user.email "<email>"
-git remote add origin <existing-repository-url>
-git add .
-git status --short          # review: no .env, DB, logs, reports, caches
-git commit -m "Deliver OSINT intelligence monitoring platform"
-git push -u origin main
+git ls-remote origin main
+gh api repos/ingvildnygaard/osint-intelligence-monitor/commits
+gh api repos/ingvildnygaard/osint-intelligence-monitor/git/trees/main?recursive=1
 ```
 
-Then verify:
+Result: remote HEAD matched local, history was visible, the tree contained 147 paths, and
+no `.env`, database, logs, reports, caches, keys or model files were published.
+
+## Maintenance
 
 ```bash
-git remote -v
-git log --oneline -n 3
-git ls-remote origin
+git pull --ff-only origin main
+git status --short
+.venv/bin/python -m pytest -q
 ```
 
 ## Operating commands
